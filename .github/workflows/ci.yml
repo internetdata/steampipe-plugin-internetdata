@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          [ -z "$unformatted" ] || { echo "gofmt needed on: ${unformatted}" >&2; exit 1; }
+      - run: go vet ./...
+      - run: go test -race ./...
+      # As the Steampipe Hub builds a release.
+      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -o steampipe-plugin-internetdata.plugin .
+      - name: Every documented query, in Steampipe, with no key
+        run: docker run --rm -v "$PWD:/w" -w /w debian:bookworm-slim bash scripts/e2e.sh
