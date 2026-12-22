@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"time"
 
 	sdk "github.com/internetdata/sdk-go/v3"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin"
@@ -41,11 +42,20 @@ func client(ctx context.Context, d *plugin.QueryData) (*sdk.Client, error) {
 }
 
 func newClient(key string, opts ...sdk.Option) (*sdk.Client, error) {
-	all := []sdk.Option{sdk.WithHTTPClient(&http.Client{Transport: &agentTransport{next: http.DefaultTransport}})}
+	// The SDK's own timeout goes with the client this one replaces.
+	all := []sdk.Option{sdk.WithHTTPClient(&http.Client{
+		Timeout:   30 * time.Second,
+		Transport: &agentTransport{next: http.DefaultTransport},
+	})}
 	if key != "" {
 		all = append(all, sdk.WithAPIKey(key))
 	}
 	return sdk.New(append(all, opts...)...)
+}
+
+// isNull is a join's row with no key: Steampipe passes it as an equals with no value, and SQL matches it to nothing.
+func isNull(d *plugin.QueryData, column string) bool {
+	return d.EqualsQuals[column].GetValue() == nil
 }
 
 // agentTransport names the plugin ahead of the SDK in each request's User-Agent.

@@ -79,6 +79,21 @@ connection "internetdata" {
 
 - `api_key` - An InternetData API key. Optional. The `INTERNETDATA_API_KEY` environment variable sets it too.
 
+## Rate limits
+
+The plugin sends up to 9 lookups a second for each connection, which stays within what the API answers without a key. With a key that allows more, raise the `internetdata_lookups` limiter in `internetdata.spc`:
+
+```hcl
+plugin "internetdata/internetdata" {
+  limiter "internetdata_lookups" {
+    fill_rate       = 50
+    bucket_size     = 50
+    max_concurrency = 50
+    scope           = ["connection"]
+  }
+}
+```
+
 ## Multiple connections
 
 One connection is enough for most people, since each lookup answers the same for any key on the same plan. To query with more than one key, add a connection for each. See [Using Aggregators](https://steampipe.io/docs/managing/connections#using-aggregators) to query several at once.

@@ -28,7 +28,8 @@ func tableASN() *plugin.Table {
 			text("registry", "Registry", "The regional registry that allocated it."),
 			text("allocated", "Allocated", "The date it was allocated."),
 			text("type", "Type", "Its type, such as isp, hosting or business."),
-			integer("rank", "Rank", "Its rank among all autonomous systems, where 1 is the largest."),
+			// 0 is the API's for a network it has no rank for.
+			{Name: "rank", Type: proto.ColumnType_INT, Description: "Its rank among all autonomous systems, where 1 is the largest.", Transform: transform.FromField("Rank").NullIfZero()},
 			flag("tier1", "Tier1", "True if it's a tier 1 network."),
 			integer("num_ips", "NumIps", "How many IPv4 addresses it announces."),
 			integer("num_prefixes4", "NumPrefixes4", "How many IPv4 prefixes it announces."),
@@ -53,6 +54,9 @@ func tableASN() *plugin.Table {
 }
 
 func listASN(ctx context.Context, d *plugin.QueryData, _ *plugin.HydrateData) (any, error) {
+	if isNull(d, "asn") {
+		return nil, nil
+	}
 	asn := d.EqualsQuals["asn"].GetInt64Value()
 	if asn < 0 || asn > math.MaxUint32 {
 		return nil, fmt.Errorf("asn must be between 0 and %d, not %d", uint32(math.MaxUint32), asn)

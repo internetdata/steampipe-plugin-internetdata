@@ -169,14 +169,33 @@ func TestAnInetIsReadAsItsOneAddress(t *testing.T) {
 		"8.8.8.8/32":               "8.8.8.8",
 		"8.8.8.8":                  "8.8.8.8",
 		"2001:4860:4860::8888/128": "2001:4860:4860::8888",
+		"8.8.8.8/128":              "::ffff:8.8.8.8",
 	} {
 		if got, err := oneAddress(inet); err != nil || got != want {
 			t.Errorf("oneAddress(%q) = %q, %v, want %q", inet, got, err, want)
 		}
 	}
-	for _, inet := range []string{"8.8.8.0/24", "2001:db8::/32", ""} {
+	for _, inet := range []string{"8.8.8.0/24", "2001:db8::/32", "", "8.8.8.8/x"} {
 		if got, err := oneAddress(inet); err == nil {
 			t.Errorf("oneAddress(%q) = %q, want an error", inet, got)
 		}
+	}
+}
+
+func TestNoKnownLocationOrRankIsNullNotZero(t *testing.T) {
+	ip := row(t, tableIP(), decoded[sdk.Result](t, `{"ip":"10.0.0.1","is_bogon":true,
+		"location":{"latitude":0,"longitude":0,"accuracy_radius":0},"tor":{},"relay":{},"asn":{"asn":0}}`))
+	for _, name := range []string{"latitude", "longitude", "accuracy_radius"} {
+		if ip[name] != nil {
+			t.Errorf("%s = %v, want null", name, ip[name])
+		}
+	}
+	equator := row(t, tableIP(), decoded[sdk.Result](t, `{"ip":"1.2.3.4","location":{"latitude":0,"longitude":32.5,
+		"accuracy_radius":20},"tor":{},"relay":{},"asn":{"asn":0}}`))
+	if equator["latitude"] != 0.0 {
+		t.Errorf("a latitude on the equator = %v, want 0", equator["latitude"])
+	}
+	if asn := row(t, tableASN(), decoded[sdk.AsnLookupResponse](t, `{"asn":64512,"rank":0,"num_peers":0}`)); asn["rank"] != nil || asn["num_peers"] != 0 {
+		t.Errorf("rank = %v, num_peers = %v, want null and 0", asn["rank"], asn["num_peers"])
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strconv"
 
+	sdk "github.com/internetdata/sdk-go/v3"
 	"github.com/turbot/steampipe-plugin-sdk/v6/grpc/proto"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin/transform"
@@ -40,13 +41,30 @@ func integer(name string, field string, description string) *plugin.Column {
 	}
 }
 
-func decimal(name string, field string, description string) *plugin.Column {
+// coordinate is a part of an address's location. The API answers 0, 0 within 0 km where it knows none, which is a
+// point in the sea, so all three are null then.
+func coordinate(name string, field string, description string) *plugin.Column {
 	return &plugin.Column{
 		Name:        name,
 		Type:        proto.ColumnType_DOUBLE,
 		Description: description,
-		Transform:   transform.FromField(field).Transform(shortestDecimal),
+		Transform:   transform.FromField(field).Transform(nullIfNowhere).Transform(shortestDecimal),
 	}
+}
+
+func nullIfNowhere(_ context.Context, d *transform.TransformData) (any, error) {
+	if answer, ok := d.HydrateItem.(*sdk.Result); ok {
+		at := answer.Location
+		if zero(at.Latitude) && zero(at.Longitude) && zero(at.AccuracyRadius) {
+			return nil, nil
+		}
+	}
+	return d.Value, nil
+}
+
+func zero[T comparable](v *T) bool {
+	var none T
+	return v == nil || *v == none
 }
 
 func object(name string, field string, description string) *plugin.Column {

@@ -2,7 +2,9 @@ package internetdata
 
 import (
 	"context"
+	"errors"
 
+	sdk "github.com/internetdata/sdk-go/v3"
 	"github.com/turbot/steampipe-plugin-sdk/v6/grpc/proto"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin/transform"
@@ -51,12 +53,20 @@ func tableDomain() *plugin.Table {
 
 func listDomain(ctx context.Context, d *plugin.QueryData, _ *plugin.HydrateData) (any, error) {
 	domain := d.EqualsQualString("domain")
+	if domain == "" {
+		return nil, nil
+	}
 	c, err := client(ctx, d)
 	if err != nil {
 		plugin.Logger(ctx).Error("internetdata_domain.listDomain", "client_error", err)
 		return nil, err
 	}
 	answer, err := c.LookupDomain(ctx, domain)
+	// A domain the API can't read answers no row, so one typo in a list of sign-ups doesn't fail the rest.
+	if refused := (*sdk.Error)(nil); errors.As(err, &refused) && refused.Kind == sdk.KindBadRequest {
+		plugin.Logger(ctx).Warn("internetdata_domain.listDomain", "domain", domain, "refused", err)
+		return nil, nil
+	}
 	if err != nil {
 		plugin.Logger(ctx).Error("internetdata_domain.listDomain", "domain", domain, "api_error", err)
 		return nil, err

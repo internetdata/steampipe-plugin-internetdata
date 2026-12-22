@@ -14,6 +14,7 @@ The `internetdata_domain` table answers one row for each domain you ask about. J
 **Important Notes**
 
 - You must specify the `domain` in the `where` or `join` clause to query this table.
+- A domain that isn't written like one, such as `gmail..com`, answers no row.
 - A column is `null` where your key's plan leaves the field out.
 
 ## Examples

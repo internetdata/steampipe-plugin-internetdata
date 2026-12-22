@@ -58,5 +58,14 @@ for query in "$queries"/*.sql ; do
     fi
     echo "ok   ${name}: ${rows} row(s) $(jq -c '.rows[0]' /tmp/rows.json | cut -c1-200)"
 done
+# Two ways to write one address, and a join's NULL: the row of one must never be the other's, nor missing.
+for case in "1 ip = '8.8.8.8'" "1 ip = '::ffff:8.8.8.8'" "1 ip = '8.8.8.8'" \
+    "2 ip in (select a from (values ('8.8.8.8'::inet), (null), ('1.1.1.1'::inet)) as l(a))" ; do
+    want="${case%% *}"
+    rows="$(steampipe query --output json "select ip from internetdata_ip where ${case#* }" | jq '.rows | length')" || rows=error
+    [ "$rows" = "$want" ] && echo "ok   ${case#* }: ${rows} row(s)" && continue
+    echo "FAIL ${case#* }: ${rows} row(s), want ${want}"
+    failed=1
+done
 steampipe service stop --force > /dev/null 2>&1 || true
 exit "$failed"

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"net/netip"
+	"strconv"
+	"strings"
 
 	"github.com/turbot/steampipe-plugin-sdk/v6/grpc/proto"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin"
@@ -14,6 +16,9 @@ func tableIP() *plugin.Table {
 	return &plugin.Table{
 		Name:        "internetdata_ip",
 		Description: "Where an IP address is, whose network it's on, and whether it's a VPN, a proxy, a Tor node, a relay or hosting.",
+		// Steampipe's query cache reads ::ffff:8.8.8.8 and 8.8.8.8 as one address, so the row of one, which Postgres
+		// then drops, would answer for the other. The SDK keeps answers by address, so none is asked for twice.
+		Cache: &plugin.TableCacheOptions{Enabled: false},
 		List: &plugin.ListConfig{
 			Hydrate:    listIP,
 			KeyColumns: plugin.SingleColumn("ip"),
@@ -30,9 +35,9 @@ func tableIP() *plugin.Table {
 			text("region_code", "Location.RegionCode", "The region's ISO 3166-2 code."),
 			text("city", "Location.City", "The city the address is in."),
 			text("postal_code", "Location.PostalCode", "The postal code of the address's location."),
-			decimal("latitude", "Location.Latitude", "The latitude of the address's location."),
-			decimal("longitude", "Location.Longitude", "The longitude of the address's location."),
-			integer("accuracy_radius", "Location.AccuracyRadius", "How far the address may be from its coordinates, in kilometers."),
+			coordinate("latitude", "Location.Latitude", "The latitude of the address's location."),
+			coordinate("longitude", "Location.Longitude", "The longitude of the address's location."),
+			coordinate("accuracy_radius", "Location.AccuracyRadius", "How far the address may be from its coordinates, in kilometers."),
 			text("timezone", "Location.Timezone", "The IANA time zone of the address's location."),
 
 			{Name: "asn", Type: proto.ColumnType_INT, Description: "The number of the autonomous system announcing the address.", Transform: transform.FromField("Asn.Asn").NullIfZero()},
@@ -97,7 +102,16 @@ func tableIP() *plugin.Table {
 }
 
 func listIP(ctx context.Context, d *plugin.QueryData, _ *plugin.HydrateData) (any, error) {
-	ip, err := oneAddress(d.EqualsQuals["ip"].GetInetValue().GetAddr())
+	if isNull(d, "ip") {
+		return nil, nil
+	}
+	// The CIDR form holds the mask, so a range is refused before it costs a lookup.
+	inet := d.EqualsQuals["ip"].GetInetValue()
+	asked := inet.GetCidr()
+	if asked == "" {
+		asked = inet.GetAddr()
+	}
+	ip, err := oneAddress(asked)
 	if err != nil {
 		return nil, err
 	}
@@ -123,18 +137,19 @@ func queriedAddress(_ context.Context, d *transform.TransformData) (any, error) 
 	return oneAddress(inet)
 }
 
-// oneAddress reads the address in what Steampipe passes for a Postgres inet, which writes 8.8.8.8 as 8.8.8.8/32. A
-// range is refused: the row would answer for its first address alone.
+// oneAddress reads the address in what Steampipe passes for a Postgres inet, which writes 8.8.8.8 as 8.8.8.8/32, and
+// ::ffff:8.8.8.8 as 8.8.8.8/128. A range is refused: the row would answer for its first address alone.
 func oneAddress(inet string) (string, error) {
-	if addr, err := netip.ParseAddr(inet); err == nil {
-		return addr.String(), nil
-	}
-	prefix, err := netip.ParsePrefix(inet)
+	text, mask, masked := strings.Cut(inet, "/")
+	addr, err := netip.ParseAddr(text)
 	if err != nil {
 		return "", fmt.Errorf("ip must be an IPv4 or IPv6 address, not %q", inet)
 	}
-	if !prefix.IsSingleIP() {
+	if addr.Is4() && mask == "128" {
+		return "::ffff:" + addr.String(), nil
+	}
+	if masked && mask != strconv.Itoa(addr.BitLen()) {
 		return "", fmt.Errorf("ip must be one address, not the range %s", inet)
 	}
-	return prefix.Addr().String(), nil
+	return addr.String(), nil
 }
