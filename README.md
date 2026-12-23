@@ -12,7 +12,8 @@ Until the [Steampipe Hub](https://hub.steampipe.io) lists the plugin, build it f
 git clone https://github.com/internetdata/steampipe-plugin-internetdata
 cd steampipe-plugin-internetdata
 make install
-cp config/internetdata.spc ~/.steampipe/config/
+mkdir -p ~/.steampipe/config
+cp -n config/internetdata.spc ~/.steampipe/config/
 ```
 
 Once it's listed, Steampipe installs it by its name:
