@@ -11,7 +11,7 @@ import (
 )
 
 // version is the release, as CHANGELOG.md's newest section names it.
-const version = "0.0.1"
+const version = "0.0.2"
 
 // Plugin is the plugin's definition, which Steampipe calls once as it starts.
 func Plugin(_ context.Context) *plugin.Plugin {
