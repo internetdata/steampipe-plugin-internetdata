@@ -3,7 +3,7 @@ module github.com/internetdata/steampipe-plugin-internetdata
 go 1.26.0
 
 require (
-	github.com/internetdata/sdk-go/v3 v3.5.1
+	github.com/internetdata/sdk-go/v3 v3.5.2
 	github.com/turbot/steampipe-plugin-sdk/v6 v6.3.0
 )
 
@@ -81,7 +81,7 @@ require (
 	github.com/hashicorp/hcl/v2 v2.20.1 // indirect
 	github.com/hashicorp/yamux v0.1.2 // indirect
 	github.com/iancoleman/strcase v0.3.0 // indirect
-	github.com/klauspost/compress v1.20.1 // indirect
+	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/mitchellh/go-homedir v1.1.0 // indirect
