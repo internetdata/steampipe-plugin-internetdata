@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.0.3 - 2026-12-23
+
+### Fixes
+
+- Take `golang.org/x/net` 0.64.0, which fixes seven known vulnerabilities in code the plugin calls ([`5c23fee`](https://github.com/internetdata/steampipe-plugin-internetdata/commit/5c23fee7be1a87944aef7602fcb526ca6439a2eb))
+
 ## 0.0.2 - 2026-12-23
 
 ### Fixes
