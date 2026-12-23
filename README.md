@@ -45,7 +45,7 @@ where
 +---------------+---------------+-------------------------------+--------+
 ```
 
-A free key, with no card, answers the basics too, on your organization's own quota; a [paid plan](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=steampipe-plugin), at the volume you need, fills the rest of the columns. Create a key in the [console](https://app.internetdata.io/api/keys?utm_source=readme&utm_medium=referral&utm_campaign=steampipe-plugin) and set it in `~/.steampipe/config/internetdata.spc`, or in the `INTERNETDATA_API_KEY` environment variable:
+A free key, with no card, answers the basics too, on your organization's own quota. A paid plan, at the volume you need, adds VPNs, hosting, the city and the kind of network, and one that includes them fills the rest, such as the proxies, mobile carriers and the company. The [pricing page](https://internetdata.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=steampipe-plugin) says which plan answers what. Create a key in the [console](https://app.internetdata.io/api/keys?utm_source=readme&utm_medium=referral&utm_campaign=steampipe-plugin) and set it in `~/.steampipe/config/internetdata.spc`, or in the `INTERNETDATA_API_KEY` environment variable:
 
 ```hcl
 connection "internetdata" {

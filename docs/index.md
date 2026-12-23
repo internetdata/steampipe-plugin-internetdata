@@ -58,7 +58,7 @@ steampipe plugin install internetdata/internetdata
 
 The plugin works without an API key: the API then answers the basics, which are the country, the autonomous system, the hostname, and whether the address is Tor, a relay or anycast.
 
-A free key, with no card, answers the same basics on your organization's own quota. With a [paid plan](https://internetdata.io/pricing?utm_source=steampipe&utm_medium=referral&utm_campaign=steampipe-plugin), at the volume you need, more columns are filled. A column the key's plan leaves out is `null`.
+A free key, with no card, answers the same basics on your organization's own quota. With a [paid plan](https://internetdata.io/pricing?utm_source=steampipe&utm_medium=referral&utm_campaign=steampipe-plugin), at the volume you need, more columns are filled, and that page says which plan fills which. A column the key's plan leaves out is `null`.
 
 Create a key in the [console](https://app.internetdata.io/api/keys?utm_source=steampipe&utm_medium=referral&utm_campaign=steampipe-plugin) with the Lookups scope.
 
