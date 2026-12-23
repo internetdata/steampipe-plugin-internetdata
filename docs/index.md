@@ -81,7 +81,7 @@ connection "internetdata" {
 
 ## Rate limits
 
-The plugin sends up to 9 lookups a second for each connection, which stays within what the API answers without a key. With a key that allows more, raise the `internetdata_lookups` limiter in `internetdata.spc`:
+The plugin sends up to 9 lookups a second for each connection, so a long list of addresses isn't refused as a burst. To send more with your key, raise the `internetdata_lookups` limiter in `internetdata.spc`:
 
 ```hcl
 plugin "internetdata/internetdata" {

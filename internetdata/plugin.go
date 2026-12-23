@@ -21,8 +21,8 @@ func Plugin(_ context.Context) *plugin.Plugin {
 		ConnectionConfigSchema: &plugin.ConnectionConfigSchema{
 			NewInstance: func() any { return &connectionConfig{} },
 		},
-		// Steampipe looks up every value of an IN list at once, and without a key the API answers an address 600
-		// times a minute. A connection's config can raise this one by its name.
+		// Steampipe looks up every value of an IN list at once, and the API answers a burst with a 429. A connection's
+		// config can raise this one by its name.
 		RateLimiters: []*rate_limiter.Definition{{
 			Name:           "internetdata_lookups",
 			FillRate:       9,

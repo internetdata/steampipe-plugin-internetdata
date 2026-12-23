@@ -6,7 +6,16 @@ The official [InternetData](https://internetdata.io/?utm_source=readme&utm_mediu
 
 ## Getting Started
 
-Install the plugin with Steampipe:
+Until the [Steampipe Hub](https://hub.steampipe.io) lists the plugin, build it from this repository, with [Go](https://go.dev) 1.26 and Steampipe installed:
+
+```bash
+git clone https://github.com/internetdata/steampipe-plugin-internetdata
+cd steampipe-plugin-internetdata
+make install
+cp config/internetdata.spc ~/.steampipe/config/
+```
+
+Once it's listed, Steampipe installs it by its name:
 
 ```bash
 steampipe plugin install internetdata/internetdata
