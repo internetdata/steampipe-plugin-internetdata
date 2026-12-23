@@ -22,6 +22,17 @@ jobs:
           [ -z "$unformatted" ] || { echo "gofmt needed on: ${unformatted}" >&2; exit 1; }
       - run: go vet ./...
       - run: go test -race ./...
+      # On the newest Go, since the scan judges the standard library by the Go that runs it.
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: govulncheck
+        run: |
+          GOTOOLCHAIN=auto go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
       # As the Steampipe Hub builds a release.
       - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -o steampipe-plugin-internetdata.plugin .
       - name: Every documented query, in Steampipe, with no key
