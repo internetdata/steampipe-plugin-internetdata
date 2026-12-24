@@ -3,7 +3,7 @@ module github.com/internetdata/steampipe-plugin-internetdata
 go 1.26.0
 
 require (
-	github.com/internetdata/sdk-go/v3 v3.5.2
+	github.com/internetdata/sdk-go/v3 v3.6.0
 	github.com/turbot/steampipe-plugin-sdk/v6 v6.3.0
 )
 
