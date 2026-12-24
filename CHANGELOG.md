@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.0.4 - 2026-12-24
+
+### Fixes
+
+- Take the Go SDK 3.6.0, which waits out a rate limit whose `Retry-After` is 0 or already past ([`35fda3b`](https://github.com/internetdata/steampipe-plugin-internetdata/commit/35fda3b870cb558ceb1b153b206f18df3774fc4a))
+
 ## 0.0.3 - 2026-12-23
 
 ### Fixes
