@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.0.5 - 2026-12-27
+
+### Fixes
+
+- Take the Go SDK 3.7.1, which keeps a base URL's login out of a failed query's error ([`828ad97`](https://github.com/internetdata/steampipe-plugin-internetdata/commit/828ad97f1550a7289cbad605f6c2e413a2c5ee1e))
+
 ## 0.0.4 - 2026-12-24
 
 ### Fixes
