@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 0.0.6 - 2026-12-30
+
+### Fixes
+
+- Take OpenTelemetry 1.48.0, which keeps the credentials in a malformed exporter header out of the log ([`cad0532`](https://github.com/internetdata/steampipe-plugin-internetdata/commit/cad0532f2e51bf15b1fe9dc798d51bf1828bf289))
+- Take the Go SDK 3.10.0, which sends your API key to no other host on a redirect ([`cad0532`](https://github.com/internetdata/steampipe-plugin-internetdata/commit/cad0532f2e51bf15b1fe9dc798d51bf1828bf289))
+
 ## 0.0.5 - 2026-12-27
 
 ### Fixes
